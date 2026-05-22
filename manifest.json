@@ -4,15 +4,23 @@
   "version": "1.1.4",
   "author": "去年夏天",
   "description": "通过减少基于账号登录态和浏览历史的个性化推荐，让B站首页内容变得更泛化、更随机、更像公共热门流。",
+  "homepage_url": "https://github.com/tjsky/TabulaBili",
   "permissions": [
-    "declarativeNetRequestWithHostAccess",
-    "scripting",
-    "storage"
+    "storage",
+    "tabs",
+    "webRequest",
+    "webRequestBlocking"
   ],
   "host_permissions": [
     "*://api.bilibili.com/*",
     "*://www.bilibili.com/*"
   ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "tabulabili-plus-firefox@local",
+      "strict_min_version": "121.0"
+    }
+  },
   "icons": {
     "16": "icon16.png",
     "32": "icon32.png",
@@ -29,14 +37,8 @@
       "128": "icon128.png"
     }
   },
-  "declarative_net_request": {
-    "rule_resources": [
-      {
-        "id": "rules",
-        "enabled": true,
-        "path": "rules.json"
-      }
-    ]
+  "background": {
+    "scripts": ["background.js"]
   },
   "content_scripts": [
     {

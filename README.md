@@ -14,15 +14,16 @@
    1. 「功能性」优化 B 站域名匹配逻辑，防止匹配到非B站的三方网页。
    2. 「美观性」修改排版，让扩展的弹窗文字能显示全。
    3. 「功能性」加入自动「换一换」功能，应对B站前10个视频强制按个性化算法推送的问题。
-   4. 「美观性」为了上架chrome，修改图标和扩展名，满足“无冒充混淆”的要求。
+   4. 「美观性」为浏览器扩展分发整理图标和扩展命名，降低与站点官方标识混淆的风险。
    5. 「美观性」出于个人习惯，将CSS从HTML中分离。
    6. 「美观性」修改界面上会误导用户的文字。
+   7. 「兼容性」将旧版 Chromium DNR 实现迁移为 Firefox 可用的 `webRequest` 拦截实现。
 
 ## 核心特性
 
 * **画质无损与功能完整**：全局保持你的 B 站账号登录状态，完美享受 1080P+ 高清画质、发弹幕、评论、点赞与收藏功能。
 * **彻底打破信息茧房**：每次刷新首页，推荐流强制重置为大盘纯净热门流，让你跳出算法算计，探索更广阔的视频世界。
-* **零性能与内存损耗**：采用 Chrome MV3 底层网络规则拦截，无需在页面注入复杂的 DOM 操作脚本，没有任何常驻后台进程。
+* **低开销拦截方案**：采用 Firefox 扩展底层网络请求头拦截，仅针对首页 feed 接口移除 Cookie，请求范围小、运行简单。
 * **Apple 级美学控制面板**：支持深色模式自适应（Dark Mode）、带有平滑微动画的独立控制弹窗，支持一键开闭与页面智能自动刷新。
 
 ---
@@ -31,7 +32,7 @@
 
 B 站首页的推荐流是通过前端异步请求后端接口拉取数据的（核心接口为 `api.bilibili.com/x/web-interface/wbi/index/top/feed/rcmd` 等）。
 
-TabulaBili-Plus 利用 Chrome 扩展 Manifest V3 的 **`declarativeNetRequest` (DNR)** 机制，在浏览器底层网络层进行“外科手术式”的请求头清洗：
+TabulaBili-Plus 在 Firefox 中通过扩展的 **`webRequest` 请求头拦截** 机制，在浏览器底层网络层进行“外科手术式”的请求头清洗：
 
 ```
 [浏览器 B 站首页发起推荐请求] 
@@ -43,7 +44,7 @@ TabulaBili-Plus 利用 Chrome 扩展 Manifest V3 的 **`declarativeNetRequest` (
 [TabulaBili-Plus 检测B站首页载入]──>等待「换一换」按钮出现，请求 B 站后端推荐算法服务器
               │
               ▼
-[TabulaBili-Plus 底层拦截 (DNR)] ──> 自动剥离请求头中的 Cookie (SESSDATA / buvid 等)
+[TabulaBili-Plus 底层拦截 (webRequest)] ──> 自动剥离请求头中的 Cookie (SESSDATA / buvid 等)
               │
               ▼
 [B 站后端推荐算法服务器] ───────────> 识别为“全新到访的匿名访客”，下发默认热门流
@@ -58,19 +59,25 @@ TabulaBili-Plus 利用 Chrome 扩展 Manifest V3 的 **`declarativeNetRequest` (
 
 ## 安装与使用指南
 
-### 1. 在线安装
-
-访问 [Chrome扩展商店](https://chromewebstore.google.com/detail/tabulabili-plus-初见哔哩增强版/pcbjbikpbpfhdfjiihnfgmphfmmeddgj?authuser=0&hl=zh-CN) 像正常的扩展那样安装就行。
-
-### 2. 本地安装 (开发者模式)
+### 1. 本地安装（Firefox 临时加载）
 
 1. 下载扩展：[GitHub](https://github.com/tjsky/TabulaBili/releases) | [蓝奏云](https://tjsky.lanzouq.com/iC8Ff3poxmud)
 2. 将`TabulaBili-Plus`文件夹解压到一个你喜欢的位置。
-3. 打开 Chrome 浏览器，在地址栏输入 `chrome://extensions/` 进入扩展管理页面。
-4. 开启页面右上角的 **“开发者模式”** (Developer mode)。
-5. 点击左上角的 **“加载已解压的扩展程序”** (Load unpacked)，选择本扩展所在的目录（即 `TabulaBili-v*.*.*` 文件夹）。
+3. 打开 Firefox，在地址栏输入 `about:debugging#/runtime/this-firefox`。
+4. 点击 **“临时载入附加组件”**。
+5. 选择本扩展目录中的 `manifest.json` 文件。
 
-### 2. 使用方法
+### 2. 打包与后续上架（预留）
+
+当前版本以 Firefox 本地安装为首要目标，同时已经预留了后续上传 Firefox Add-ons（AMO）所需的基础结构：
+
+1. 已提供 Gecko 扩展 ID。
+2. 已避免依赖 Chrome 专有的 `declarativeNetRequest`。
+3. 后续若要上架，主要还需要补充商店页面素材、隐私说明与正式打包签名流程。
+
+本地打包时，通常会使用 `web-ext build` 生成 `.xpi` 文件；正式上架 AMO 时，再通过 AMO 后台上传签名包。
+
+### 3. 使用方法
 1. 在浏览器右上角的扩展工具栏中找到 **TabulaBili-Plus** 并将其固定（Pin）。
 2. 点击扩展图标打开精美的设置面板：
    * **开启模式 (ACTIVE)**：开启纯净访客模式，立即屏蔽个性化推荐。
@@ -88,7 +95,7 @@ TabulaBili-Plus 利用 Chrome 扩展 Manifest V3 的 **`declarativeNetRequest` (
 **没有任何影响。** 扩展只处理首页推荐流的请求，你在播放页的观看进度、一键三连、稍后再看等行为都会正常保存在你的 B 站账号下。
 
 #### Q3：为什么不采用前端拦截 Fetch/Ajax 的方式？
-前端拦截需要向每个页面注入 JavaScript 脚本，不仅会增加页面加载开销，还容易与 B 站复杂的 Wbi 签名算法冲突。采用底层的 DNR 规则既无需维护前端脚本，又具备极高的运行效率和稳定性。
+前端拦截需要向每个页面注入 JavaScript 脚本，不仅会增加页面加载开销，还容易与 B 站复杂的 Wbi 签名算法冲突。采用底层 `webRequest` 请求头拦截既无需改写站点请求逻辑，又具备较高的运行效率和稳定性。
 
 #### Q4：抹除整个 cookies 是否有什么隐患？
 目前 B 站的 Feed 接口，没有基于 Cookie 的防火墙（WAF）校验令牌，不会报错，但把 Cookie 全干掉会触及 B 站本身防火墙（WAF）对不登录访客基于 IP 的请求速率限制。所以**不要狂刷首页**，刷太快会 429 的。
@@ -96,7 +103,7 @@ TabulaBili-Plus 利用 Chrome 扩展 Manifest V3 的 **`declarativeNetRequest` (
 
 #### Q5：为什么还有个性化推荐内容/为什么首页会自己刷新
 
-B站为了加快你的访问速度，首页用了一种叫 SSR 的技术，导致只要用户登录了，首页的前10个视频一定是根据个性化推荐预先选择好的，无法使用 DNR 拦截修改。为了能够替换这10个视频，Plus 版设计了一个自动刷新机制，在网页框架加载后，就马上替换掉这10个视频，正常来说这个替换过程并不会被明显感知到，但如果网络不太好载入很慢，就会看到部分视频被加载，然后被扩展替换，这是为了完全的纯净化热门流首页设计的机制。
+B站为了加快你的访问速度，首页用了一种叫 SSR 的技术，导致只要用户登录了，首页的前10个视频一定是根据个性化推荐预先选择好的，无法仅靠底层请求头拦截直接修改。为了能够替换这10个视频，Plus 版设计了一个自动刷新机制，在网页框架加载后，就马上替换掉这10个视频，正常来说这个替换过程并不会被明显感知到，但如果网络不太好载入很慢，就会看到部分视频被加载，然后被扩展替换，这是为了完全的纯净化热门流首页设计的机制。
 
 
 ---
@@ -106,11 +113,12 @@ B站为了加快你的访问速度，首页用了一种叫 SSR 的技术，导�
 ```text
 TabulaBili-Plus/
 ├── manifest.json   # 扩展配置文件声明
-├── rules.json      # DNR 网络请求头拦截规则集
+├── background.js   # Firefox 后台请求拦截逻辑
 ├── popup.html      # 精美的弹窗控制面板 UI
 ├── popup.css       # 独立拆分的样式表
-├── popup.js        # 弹窗逻辑与规则动态切换脚本
+├── popup.js        # 弹窗逻辑与开关切换脚本
 ├── content.js      # 自动化「换一换」脚本
+├── FIREFOX_RELEASE.md # Firefox 本地安装、打包与 AMO 提交说明
 ├── promo.html      # 【非运行必需】软件截图生成器
 ├── LICENSE         # MIT 开源许可证
 └── README.md       # 项目说明文档

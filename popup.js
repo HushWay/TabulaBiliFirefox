@@ -1,12 +1,13 @@
+const ext = globalThis.browser ?? globalThis.chrome;
+const ENABLED_KEY = 'isTabulaBiliEnabled';
+
 document.addEventListener('DOMContentLoaded', async () => {
   const modeSwitch = document.getElementById('modeSwitch');
   const statusDesc = document.getElementById('statusDesc');
   const footerText = document.getElementById('footerText');
   const modeBadge = document.getElementById('modeBadge');
   const indicator = document.getElementById('indicator');
-  const RULESET_ID = 'rules';
 
-  // 更新UI文字与指示灯状态
   const updateUI = (isEnabled) => {
     modeSwitch.checked = isEnabled;
     if (isEnabled) {
@@ -17,7 +18,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       indicator.classList.add('active');
       statusDesc.textContent = '已开启：自动剥离首页推荐 Cookie，享受纯净热门流，视频播放保持 1080P 高清体验。';
       
-      footerText.textContent = '规则运行中，时刻守护首页纯净'; 
+      footerText.textContent = '拦截已开启，时刻守护首页纯净'; 
       footerText.style.color = 'var(--status-active)'; // 让文字也变绿
     } else {
       modeBadge.textContent = 'OFF';
@@ -31,52 +32,31 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
-  // 1. 获取当前规则集状态
   try {
-    const enabledRulesets = await chrome.declarativeNetRequest.getEnabledRulesets();
-    const isEnabled = enabledRulesets.includes(RULESET_ID);
-    chrome.storage.local.set({ isTabulaBiliEnabled: isEnabled });
-    
+    const stored = await ext.storage.local.get(ENABLED_KEY);
+    const isEnabled = typeof stored[ENABLED_KEY] === 'boolean' ? stored[ENABLED_KEY] : true;
+    await ext.storage.local.set({ [ENABLED_KEY]: isEnabled });
     updateUI(isEnabled);
   } catch (err) {
-    statusDesc.textContent = '状态获取失败，请确保在 Chrome 扩展环境中运行。';
+    statusDesc.textContent = '状态获取失败，请确保在 Firefox 扩展环境中运行。';
     console.error(err);
   }
 
-  // 2. 监听开关切换事件
   modeSwitch.addEventListener('change', async (e) => {
     const nextState = e.target.checked;
     modeSwitch.disabled = true;
 
     try {
-      if (nextState) {
-        await chrome.declarativeNetRequest.updateEnabledRulesets({ enableRulesetIds: [RULESET_ID] });
-      } else {
-        await chrome.declarativeNetRequest.updateEnabledRulesets({ disableRulesetIds: [RULESET_ID] });
-      }
-      chrome.storage.local.set({ isTabulaBiliEnabled: nextState });
-      
+      await ext.storage.local.set({ [ENABLED_KEY]: nextState });
       updateUI(nextState);
 
-      // 3. 检测当前是否在 B 站页面，自动刷新
-      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+      const tabs = await ext.tabs.query({ active: true, currentWindow: true });
       if (tabs.length > 0 && tabs[0].url) {
         try {
           const tabUrl = new URL(tabs[0].url);
           if (tabUrl.hostname === 'bilibili.com' || tabUrl.hostname.endsWith('.bilibili.com')) {
             footerText.textContent = 'B站首页内容刷新中...';
-            await chrome.scripting.executeScript({
-              target: { tabId: tabs[0].id },
-              func: () => {
-                const rollBtn = document.querySelector('.roll-btn');
-                if (rollBtn) {
-                  rollBtn.click();
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                } else {
-                  location.reload();
-                }
-              }
-            });
+            await ext.tabs.sendMessage(tabs[0].id, { type: 'TABULABILI_REFRESH_FEED' });
           } else {
             footerText.textContent = '切换成功，打开或刷新 B 站首页生效';
           }
@@ -87,7 +67,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         footerText.textContent = '切换成功，打开或刷新 B 站首页生效';
       }
     } catch (err) {
-      statusDesc.textContent = '切换规则失败：' + err.message;
+      statusDesc.textContent = '切换状态失败：' + err.message;
       console.error(err);
       modeSwitch.checked = !nextState;
     } finally {
