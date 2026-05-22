@@ -62,22 +62,12 @@ TabulaBili-Plus 在 Firefox 中通过扩展的 **`webRequest` 请求头拦截** 
 ### 1. 本地安装（Firefox 临时加载）
 
 1. 下载扩展：[GitHub](https://github.com/HushWay/TabulaBiliFirefox/releases/latest)
-2. 将`TabulaBili-Plus`文件夹解压到一个你喜欢的位置。
+2. 在 Release 页面下载打包好的 `.zip` 扩展文件。
 3. 打开 Firefox，在地址栏输入 `about:debugging#/runtime/this-firefox`。
 4. 点击 **“临时载入附加组件”**。
-5. 选择本扩展目录中的 `manifest.json` 文件。
+5. 选择刚下载的 `.zip` 文件
 
-### 2. 打包与后续上架（预留）
-
-当前版本以 Firefox 本地安装为首要目标，同时已经预留了后续上传 Firefox Add-ons（AMO）所需的基础结构：
-
-1. 已提供 Gecko 扩展 ID。
-2. 已避免依赖 Chrome 专有的 `declarativeNetRequest`。
-3. 后续若要上架，主要还需要补充商店页面素材、隐私说明与正式打包签名流程。
-
-本地打包时，通常会使用 `web-ext build` 生成 `.xpi` 文件；正式上架 AMO 时，再通过 AMO 后台上传签名包。
-
-### 3. 使用方法
+### 2. 使用方法
 1. 在浏览器右上角的扩展工具栏中找到 **TabulaBili-Plus** 并将其固定（Pin）。
 2. 点击扩展图标打开精美的设置面板：
    * **开启模式 (ACTIVE)**：开启纯净访客模式，立即屏蔽个性化推荐。
