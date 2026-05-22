@@ -61,7 +61,7 @@ TabulaBili-Plus 在 Firefox 中通过扩展的 **`webRequest` 请求头拦截** 
 
 ### 1. 本地安装（Firefox 临时加载）
 
-1. 下载扩展：[GitHub](https://github.com/tjsky/TabulaBili/releases) | [蓝奏云](https://tjsky.lanzouq.com/iC8Ff3poxmud)
+1. 下载扩展：[GitHub](https://github.com/HushWay/TabulaBiliFirefox/releases/latest)
 2. 将`TabulaBili-Plus`文件夹解压到一个你喜欢的位置。
 3. 打开 Firefox，在地址栏输入 `about:debugging#/runtime/this-firefox`。
 4. 点击 **“临时载入附加组件”**。
