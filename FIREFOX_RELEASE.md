@@ -17,9 +17,10 @@
 
 常见流程：
 
-1. 安装 `web-ext`。
-2. 在项目根目录执行 `web-ext build`。
-3. 在生成目录中取得 `.xpi` 文件。
+1. 安装 Node.js。
+2. 在项目根目录执行 `npm install`。
+3. 执行 `npm run build`。
+4. 在 `web-ext-artifacts/` 目录中取得 `.xpi` 文件。
 
 说明：
 - 未签名的 `.xpi` 通常不适合普通用户长期直接安装。

@@ -17,13 +17,20 @@ jobs:
       - name: 📥 拉取最新代码
         uses: actions/checkout@v4
 
-      - name: 📦 打包 Chrome 扩展 ZIP
-        run: |
-          zip -r TabulaBili-${{ github.ref_name }}.zip . -x "*.git*" -x ".github/*" -x ".gitignore" -x "README.md" -x "LICENSE" -x "*.DS_Store" -x "*.pem" -x "*.crx" -x "promo.html"
+      - name: 🟢 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 📦 安装依赖
+        run: npm install
+
+      - name: 🛠️ 构建 Firefox ZIP
+        run: npm run build
           
       - name: 🚀 发布到 GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           name: TabulaBili ${{ github.ref_name }}
-          files: TabulaBili-${{ github.ref_name }}.zip
+          files: web-ext-artifacts/*.zip
           generate_release_notes: true

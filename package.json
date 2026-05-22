@@ -1,0 +1,13 @@
+{
+  "name": "tabulabili-firefox",
+  "version": "1.1.4",
+  "private": true,
+  "description": "Firefox packaging workflow for TabulaBili-Plus.",
+  "scripts": {
+    "build": "web-ext build --source-dir . --artifacts-dir web-ext-artifacts --overwrite-dest",
+    "lint": "web-ext lint --source-dir ."
+  },
+  "devDependencies": {
+    "web-ext": "^8.8.0"
+  }
+}

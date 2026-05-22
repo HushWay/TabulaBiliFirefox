@@ -1,14 +1,19 @@
 # ==========================================
-# 1. Chrome Extension Build Artifacts
+# 1. Browser Extension Build Artifacts
 # ==========================================
-# Chrome 打包自动生成的数字签名文件夹
+# 浏览器扩展打包自动生成的数字签名文件夹
 _metadata/
 
 # 打包生成的二进制安装包
 *.crx
+*.xpi
 
 # 打包生成的私钥证书文件 (⚠️ 极其重要，绝不能泄露或提交到 Git)
 *.pem
+
+# Firefox / web-ext 打包产物
+web-ext-artifacts/
+node_modules/
 
 # ==========================================
 # 2. Operating System Files
