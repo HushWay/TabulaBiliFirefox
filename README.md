@@ -130,13 +130,16 @@ TabulaBili-Plus/
 ---
 
 ## 🌐 联系与关注二开作者
-* **Blog**: [秋风于渭水](https://www.tjsky.net)
-* **GitHub**: [tjsky](https://github.com/tjsky)
+- **tjsky**
+   - **Blog**: [秋风于渭水](https://www.tjsky.net)
+   - **GitHub**: [tjsky](https://github.com/tjsky)
 
+- **HushWay**
+   - **Blog**: [心之回响](https://hushway.github.io/blog/)
+   - **GitHub**: [HushWay](https://github.com/HushWay)
 ---
 
 ## 🌐 联系与关注原作者
-=
 * **Blog**: [wangdaodao.me](https://wangdaodao.me)
 * **项目介绍**: [TabulaBili - 初见哔哩](https://wangdaodao.me/2026/tabulabili/)
 * **Twitter / X**: [@goodwdd](https://twitter.com/goodwdd)
