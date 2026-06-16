@@ -4,8 +4,8 @@
   "private": true,
   "description": "Firefox packaging workflow for TabulaBili-Plus.",
   "scripts": {
-    "build": "web-ext build --source-dir . --artifacts-dir web-ext-artifacts --overwrite-dest",
-    "lint": "web-ext lint --source-dir ."
+    "build": "web-ext build --source-dir . --artifacts-dir web-ext-artifacts --overwrite-dest --ignore-files .github web-ext-artifacts node_modules .gitignore CONTEXT.md FIREFOX_RELEASE.md LOG.md PLAN.md README.md package-lock.json package.json promo.html icon.png",
+    "lint": "web-ext lint --source-dir . --ignore-files .github web-ext-artifacts node_modules .gitignore CONTEXT.md FIREFOX_RELEASE.md LOG.md PLAN.md README.md package-lock.json package.json promo.html icon.png"
   },
   "devDependencies": {
     "web-ext": "^8.8.0"

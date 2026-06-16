@@ -4,7 +4,7 @@
   "version": "1.1.4",
   "author": "去年夏天",
   "description": "通过减少基于账号登录态和浏览历史的个性化推荐，让B站首页内容变得更泛化、更随机、更像公共热门流。",
-  "homepage_url": "https://github.com/tjsky/TabulaBili",
+  "homepage_url": "https://github.com/HushWay/TabulaBiliFirefox",
   "permissions": [
     "storage",
     "tabs",
@@ -17,8 +17,11 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "tabulabili-plus-firefox@local",
-      "strict_min_version": "121.0"
+      "id": "tabulabili-plus-firefox@hushway.github.io",
+      "strict_min_version": "121.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   },
   "icons": {
