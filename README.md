@@ -11,7 +11,13 @@
 
 ## 安装与使用指南
 
-### 1. 本地安装（Firefox 临时加载）
+### 1. Firefox 扩展商店安装（推荐）
+
+直接从 Mozilla Add-ons 安装公开版本：
+
+[https://addons.mozilla.org/addon/tabulabili-plus/](https://addons.mozilla.org/addon/tabulabili-plus/)
+
+### 2. 本地安装（开发/调试）
 
 1. 下载扩展：[GitHub](https://github.com/HushWay/TabulaBiliFirefox/releases/latest)
 2. 在 Release 页面下载打包好的 `.zip` 扩展文件。
@@ -19,9 +25,9 @@
 4. 点击 **“临时载入附加组件”**。
 5. 选择刚下载的 `.zip` 文件
 
-### 2. 使用方法
+### 3. 使用方法
 1. 在浏览器右上角的扩展工具栏中找到 **TabulaBili-Plus** 并将其固定（Pin）。
-2. 点击扩展图标打开精美的设置面板：
+2. 点击扩展图标打开设置面板：
    * **开启模式 (ACTIVE)**：开启纯净访客模式，立即屏蔽个性化推荐。
    * **关闭模式 (OFF)**：一键瞬间恢复原版 B 站个性化推荐。
 3. **智能刷新**：在切换开关时，如果扩展检测到你当前正在浏览 B 站页面，会自动帮你重载页面以让新模式立即生效。
@@ -149,4 +155,4 @@ TabulaBili-Plus/
 * **GitHub**: [wangdaodaodao](https://github.com/wangdaodaodao)
 
 ---
-**Author**: wangdaodao | **Version**: 1.0 | **License**: MIT
+**Author**: wangdaodao | **Firefox Maintainer**: HushWay | **License**: MIT

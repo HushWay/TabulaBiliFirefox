@@ -1,6 +1,6 @@
 {
   "name": "tabulabili-firefox",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "private": true,
   "description": "Firefox packaging workflow for TabulaBili-Plus.",
   "scripts": {
