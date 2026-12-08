@@ -27,7 +27,7 @@
 ## 3. 提交 AMO 前检查清单
 
 1. **权限零新增核查**：确认 `manifest.json` 仍仅包含 `storage`、`tabs`、`webRequest`、`webRequestBlocking` 及两个 bilibili host 权限，且 `data_collection_permissions.required` 为 `["none"]`。
-2. **自动化检查**：`npm test` 全部通过，`npm run lint` 为 0 error / 0 warning。
+2. **自动化检查**：`npm test` 全部通过，`npm run lint` 为 0 error。当前已知有 2 条最低版本兼容性警告，原因和处理见下文；其他警告须逐条核对。
 3. **版本号同步**：确认 `manifest.json` 与 `package.json` 的 `version` 一致，且打包产物 `web-ext-artifacts/` 不含文档、测试或开发配置。
 4. **Firefox 实机验收**：
    - 老用户升级：`isTabulaBiliEnabled: true` 迁移为「纯净模式」，`false` 迁移为「个性模式」；全新安装默认为「探索模式」。
@@ -37,6 +37,12 @@
    - 个性模式：不拦截任何请求。
    - 刷新设备指纹：在首页与非首页标签页点击均不报错、不弹 `alert`，且后续推荐请求立即切用新匿名指纹。
    - 视频播放页（`/video/...`）：切换模式不重载页面、不打断播放，高清画质与账号功能正常。
+
+### 数据收集声明与最低版本警告
+
+插件继续支持桌面 Firefox 121 及以上，未声明 Android 支持。`data_collection_permissions.required: ["none"]` 声明插件不收集数据。这个清单字段从桌面 Firefox 140、Android Firefox 142 起受支持，因此 AMO 和 web-ext 10.9.0 会针对最低版本 121 各给出一条兼容性警告。旧版浏览器忽略这个字段，警告不阻止提交；保留最低版本以便旧版用户继续升级。
+
+不要为清除警告删除数据收集声明，或添加 `gecko_android` 而扩大支持范围。[Mozilla 的数据收集说明](https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/)允许支持旧版浏览器；只有收集数据的扩展才需要在旧版上停用收集或提供自定义同意流程。[MDN 的平台设置说明](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/browser_specific_settings)列出了该字段的版本支持和 Android 启用方式。
 
 ## 4. 集成测试与本轮证据
 
