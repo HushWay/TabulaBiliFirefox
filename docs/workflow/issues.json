@@ -1,0 +1,29 @@
+{
+  "spec": "https://github.com/HushWay/TabulaBiliFirefox/issues/4",
+  "tickets": [
+    {
+      "number": 5,
+      "url": "https://github.com/HushWay/TabulaBiliFirefox/issues/5",
+      "id": 6875654182,
+      "title": "1. 四模式选择、持久化与升级迁移"
+    },
+    {
+      "number": 6,
+      "url": "https://github.com/HushWay/TabulaBiliFirefox/issues/6",
+      "id": 6875656110,
+      "title": "2. 首页即时生效、纯净首屏替换与混合多标签页行为"
+    },
+    {
+      "number": 7,
+      "url": "https://github.com/HushWay/TabulaBiliFirefox/issues/7",
+      "id": 6875658164,
+      "title": "3. 虚拟设备指纹刷新及失败降级"
+    },
+    {
+      "number": 8,
+      "url": "https://github.com/HushWay/TabulaBiliFirefox/issues/8",
+      "id": 6875660263,
+      "title": "4. Firefox 集成验收、发布检查与双轴审查"
+    }
+  ]
+}

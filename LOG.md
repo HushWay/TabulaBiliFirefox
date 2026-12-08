@@ -6,3 +6,13 @@
 
 日期：2026-05-22
 修改了什么：成功生成 `web-ext-artifacts/tabulabili-plus_-1.1.4.zip`，并修改相关说明
+
+日期：2026-12-09
+修改了什么：将扩展升级至 `v1.2.0`：新增 `core.js`、重构 `background.js`/`content.js`/`popup.*` 对齐上游四模式（纯净/探索/混合/个性）与新版 UI；在零新增权限下以 Firefox 原生 `webRequestBlocking` + 匿名 SPI 虚拟指纹实现刷新设备指纹与多标签页隔离；修复事件页冷启动竞态与视频页发消息报错；新增 `tests/` 单元测试、`GLOSSARY.md`、`docs/adr/0001-firefox-native-webrequest-architecture.md` 并同步更新 `README.md` 与 `FIREFOX_RELEASE.md`。
+为什么：响应 GitHub Issue #3 用户对上游 1.2.0 模式切换的诉求，同时发挥 Firefox `webRequestBlocking` 优势避免上游 Chrome DNR + `fetch` 劫持的多标签页竞态与权限升级弹窗。
+下一步是什么：在 Firefox 中通过 `about:debugging#/runtime/this-firefox` 实机验收四种模式与指纹刷新，确认无误后将 `web-ext-artifacts/tabulabili-plus_-1.2.0.zip` 上传至 AMO、推送 `v1.2.0` tag 并回复关闭 Issue #3。
+注意事项：本地测试需用 `about:debugging` 临时加载，正式更新通过 AMO 审核签名后本地商店版会自动更新；未新增任何权限，老用户将无感升级并自动迁移旧开关状态。
+
+## 2026-12-09 完整测试与流程补齐
+
+规格 #4、实施票据 #5–#8 已发布，跟踪配置落入源码仓。补充弹窗、首页及后台边界行为测试，并用 Firefox 142 隔离运行验证真实网络头、首页操作、多标签页与后台停止恢复；修复冷启动覆盖新模式、弹窗保存后错误回滚、非首页请求误改写、延迟首屏操作未取消以及 SPI 指纹值验证。自动化 25/25、Firefox 13 项、lint 与构建通过。真实账号权益未验收；完整证据与审查结果见 docs/workflow/v1.2.0-validation.md。

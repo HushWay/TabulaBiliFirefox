@@ -1,51 +1,56 @@
-# Firefox 发布说明
+# Firefox 发布与本地测试说明
 
-## 1. 本地临时安装
+## 1. 本地测试（提交 AMO 前）
 
-1. 打开 Firefox。
-2. 访问 `about:debugging#/runtime/this-firefox`。
-3. 点击“临时载入附加组件”。
-4. 选择当前目录下的 `manifest.json`。
-
-说明：
-- 这种方式适合自用和调试。
-- 重启 Firefox 后需要重新临时加载。
-
-## 2. 本地打包为 XPI
-
-推荐工具：`web-ext`
-
-常见流程：
-
-1. 安装 Node.js。
-2. 在项目根目录执行 `npm install`。
-3. 执行 `npm run build`。
-4. 在 `web-ext-artifacts/` 目录中取得 `.xpi` 文件。
+1. 使用 Node.js 24 或更高版本，在项目根目录执行 `npm ci` 后运行自动化检查：
+   - `npm test`（运行核心与后台行为单元测试）
+   - `npm run lint`（运行 `web-ext lint` 校验清单与脚本）
+2. 打开 Firefox，访问 `about:debugging#/runtime/this-firefox`。
+3. 点击 **“临时载入附加组件”**，选择项目根目录的 `manifest.json`（或构建出的 `.zip`）。
 
 说明：
-- 未签名的 `.xpi` 通常不适合普通用户长期直接安装。
-- 正式分发通常需要通过 AMO 签名。
+- 普通正式版 Firefox 不允许长期安装本地未签名扩展，临时载入会在当前会话接管同 ID 的扩展供实机验收，重启 Firefox 后恢复为商店已安装版本。
 
-## 3. 提交 AMO 前检查
+## 2. 本地打包（产出 `.zip`）
 
-提交前建议确认以下内容：
+工具：`web-ext`（已声明在 `devDependencies`）
 
-1. `manifest.json` 中的权限是否保持最小化。
-2. 扩展说明页是否明确说明会拦截的请求范围与用途。
-3. 是否准备好图标、截图、简介、详细描述。
-4. 是否准备好隐私说明，说明只对 B 站首页推荐接口移除 `Cookie`，不上传用户数据。
-5. 是否在 Firefox 中手动验证：
-   - 扩展开关能正常保存状态。
-   - 启用时首页推荐请求会被去 Cookie。
-   - 关闭时 B 站恢复个性化推荐。
-   - 非首页或非目标接口不受影响。
+1. 执行 `npm install`（如未安装依赖）。
+2. 执行 `npm run build`。
+3. 在 `web-ext-artifacts/` 目录取得 `tabulabili-plus_-<version>.zip`。
 
-## 4. 当前实现说明
+说明：
+- `web-ext build` 与 GitHub Actions（`.github/workflows/release.yml`）均产出 `.zip` 包。
+- `.zip` 可直接用于 `about:debugging` 临时调试，也可直接上传至 AMO 开发者后台。
+- 正式签名后的 `.xpi` 由 AMO 审核签发；用户（包括开发者本地已安装的 AMO 版）在通过审核后会自动收到更新，或在 `about:addons` 点击 **检查更新** 立即生效。
 
-当前 Firefox 版本采用：
+## 3. 提交 AMO 前检查清单
 
-- `background.js` 中的 `webRequest.onBeforeSendHeaders`
-- `popup.js` 中的本地开关状态管理
-- `content.js` 中的首页“换一换”自动刷新逻辑
+1. **权限零新增核查**：确认 `manifest.json` 仍仅包含 `storage`、`tabs`、`webRequest`、`webRequestBlocking` 及两个 bilibili host 权限，且 `data_collection_permissions.required` 为 `["none"]`。
+2. **自动化检查**：`npm test` 全部通过，`npm run lint` 为 0 error / 0 warning。
+3. **版本号同步**：确认 `manifest.json` 与 `package.json` 的 `version` 一致，且打包产物 `web-ext-artifacts/` 不含文档、测试或开发配置。
+4. **Firefox 实机验收**：
+   - 老用户升级：`isTabulaBiliEnabled: true` 迁移为「纯净模式」，`false` 迁移为「个性模式」；全新安装默认为「探索模式」。
+   - 纯净模式：推荐请求无 `Cookie` 头，首页载入自动点击「换一换」。
+   - 探索模式：保留首屏，后续推荐请求仅保留 `buvid3`/`buvid4`，无 `SESSDATA`。
+   - 混合模式：单双次请求按标签页独立交替（单数次仅留指纹，双数次完整 Cookie），重载页面后重置计数。
+   - 个性模式：不拦截任何请求。
+   - 刷新设备指纹：在首页与非首页标签页点击均不报错、不弹 `alert`，且后续推荐请求立即切用新匿名指纹。
+   - 视频播放页（`/video/...`）：切换模式不重载页面、不打断播放，高清画质与账号功能正常。
 
-当前版本不再使用 Chromium 的 `declarativeNetRequest` 规则文件。
+## 4. 集成测试与本轮证据
+
+构建后运行 `npm run test:firefox`。需要 Firefox、geckodriver（Selenium Manager 可自动下载）与 OpenSSL。通过 `FIREFOX_BINARY` 指定浏览器路径；脚本默认查找本机 Scoop Firefox Developer。测试使用隔离配置与本地 HTTPS 代理、合成 Cookie，不读取个人浏览器配置。真实站点接口检查在受控测试结束后直接联网执行。
+
+具体结果、未验收范围与运行环境见 `docs/workflow/v1.2.0-validation.md`。Firefox 非持久后台休眠后混合计数重新开始，首次仍为泛化请求。
+
+## 5. 当前架构说明
+
+Firefox 版本（v1.2.0）采用：
+
+- `core.js`：纯函数领域逻辑（模式归一化/迁移、Cookie 白名单过滤、SPI 指纹解析、URL 判定）
+- `background.js`：Firefox 原生 `webRequest.onBeforeSendHeaders` 阻塞拦截、按标签页混合模式计数、匿名 SPI 虚拟指纹刷新与冷启动状态安全加载
+- `content.js`：仅注入 B 站首页，负责纯净模式首屏「换一换」与 SPI 异常时的 `document.cookie` 降级清理
+- `popup.html` / `popup.css` / `popup.js`：四模式单选自适应控制面板
+
+更多架构取舍见 `docs/adr/0001-firefox-native-webrequest-architecture.md`。

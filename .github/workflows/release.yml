@@ -20,10 +20,15 @@ jobs:
       - name: 🟢 安装 Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - name: 📦 安装依赖
-        run: npm install
+        run: npm ci
+
+      - name: 验证扩展
+        run: |
+          npm test
+          npm run lint
 
       - name: 🛠️ 构建 Firefox ZIP
         run: npm run build

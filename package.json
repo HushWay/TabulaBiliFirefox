@@ -1,13 +1,20 @@
 {
   "name": "tabulabili-firefox",
-  "version": "1.1.5",
+  "version": "1.2.0",
   "private": true,
   "description": "Firefox packaging workflow for TabulaBili-Plus.",
   "scripts": {
-    "build": "web-ext build --source-dir . --artifacts-dir web-ext-artifacts --overwrite-dest --ignore-files .github web-ext-artifacts node_modules .gitignore CONTEXT.md FIREFOX_RELEASE.md LOG.md PLAN.md README.md package-lock.json package.json promo.html icon.png",
-    "lint": "web-ext lint --source-dir . --ignore-files .github web-ext-artifacts node_modules .gitignore CONTEXT.md FIREFOX_RELEASE.md LOG.md PLAN.md README.md package-lock.json package.json promo.html icon.png"
+    "test": "node --test tests/*.test.js",
+    "build": "web-ext build --source-dir . --artifacts-dir web-ext-artifacts --overwrite-dest --ignore-files .github web-ext-artifacts node_modules docs tests .gitignore CONTEXT.md FIREFOX_RELEASE.md GLOSSARY.md LOG.md PLAN.md README.md package-lock.json package.json promo.html icon.png AGENTS.md .scratch scripts .web-extension-id",
+    "lint": "web-ext lint --source-dir . --ignore-files .github web-ext-artifacts node_modules docs tests .gitignore CONTEXT.md FIREFOX_RELEASE.md GLOSSARY.md LOG.md PLAN.md README.md package-lock.json package.json promo.html icon.png AGENTS.md .scratch scripts .web-extension-id",
+    "test:firefox": "node scripts/firefox-integration.cjs"
   },
   "devDependencies": {
+    "jsdom": "^29.1.1",
+    "selenium-webdriver": "^4.51.0",
     "web-ext": "^8.8.0"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

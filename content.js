@@ -1,24 +1,54 @@
 const ext = globalThis.browser ?? globalThis.chrome;
-const ENABLED_KEY = 'isTabulaBiliEnabled';
+const Core = globalThis.TabulaBiliCore;
+let autoRefreshCancelled = false;
+let autoRefreshObserver = null;
+
+ext.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes[Core.STORAGE_KEYS.MODE] &&
+      Core.normalizeMode(changes[Core.STORAGE_KEYS.MODE].newValue) !== Core.MODES.PURE) {
+    autoRefreshCancelled = true;
+    autoRefreshObserver?.disconnect();
+  }
+});
 
 function isHomePage() {
-  return window.location.hostname === 'www.bilibili.com' && window.location.pathname === '/';
+  return Core.isBilibiliHomeUrl(window.location.href);
 }
 
 function triggerFeedRefresh() {
+  if (!isHomePage()) {
+    return { ok: false, action: 'ignored' };
+  }
+
   const rollBtn = document.querySelector('.roll-btn');
   if (rollBtn) {
     rollBtn.click();
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    return true;
+    return { ok: true, action: 'roll' };
   }
 
-  if (isHomePage()) {
+  window.setTimeout(() => {
     window.location.reload();
-    return true;
+  }, 0);
+  return { ok: true, action: 'reload' };
+}
+
+function clearDocumentFingerprintCookies() {
+  if (!isHomePage()) {
+    return { ok: false, action: 'ignored' };
   }
 
-  return false;
+  const expiry = 'Thu, 01 Jan 1970 00:00:00 UTC';
+  document.cookie = `buvid3=; expires=${expiry}; path=/; domain=.bilibili.com`;
+  document.cookie = `buvid4=; expires=${expiry}; path=/; domain=.bilibili.com`;
+  document.cookie = `buvid3=; expires=${expiry}; path=/`;
+  document.cookie = `buvid4=; expires=${expiry}; path=/`;
+
+  window.setTimeout(() => {
+    window.location.reload();
+  }, 50);
+
+  return { ok: true, action: 'cookie-reload' };
 }
 
 function scheduleAutoRefresh() {
@@ -27,6 +57,9 @@ function scheduleAutoRefresh() {
   }
 
   const tryClickRollBtn = () => {
+    if (autoRefreshCancelled) {
+      return true;
+    }
     const rollBtn = document.querySelector('.roll-btn');
     if (!rollBtn) {
       return false;
@@ -46,28 +79,44 @@ function scheduleAutoRefresh() {
     return;
   }
 
+  const targetNode = document.body || document.documentElement;
+  if (!targetNode) {
+    return;
+  }
+
   const observer = new MutationObserver((_, obs) => {
     if (tryClickRollBtn()) {
       obs.disconnect();
     }
   });
+  autoRefreshObserver = observer;
 
-  observer.observe(document.body, { childList: true, subtree: true });
+  observer.observe(targetNode, { childList: true, subtree: true });
   window.setTimeout(() => {
     observer.disconnect();
   }, 8000);
 }
 
 ext.runtime.onMessage.addListener((message) => {
-  if (message?.type === 'TABULABILI_REFRESH_FEED') {
-    triggerFeedRefresh();
+  if (message?.type === Core.MESSAGES.REFRESH_FEED) {
+    return Promise.resolve(triggerFeedRefresh());
   }
+
+  if (message?.type === Core.MESSAGES.CLEAR_DOCUMENT_FINGERPRINT) {
+    return Promise.resolve(clearDocumentFingerprintCookies());
+  }
+
+  return undefined;
 });
 
-ext.storage.local.get(ENABLED_KEY).then((result) => {
-  if (result[ENABLED_KEY]) {
-    scheduleAutoRefresh();
-  }
-}).catch((error) => {
-  console.error('[TabulaBili-Plus] Failed to read extension state.', error);
-});
+ext.storage.local
+  .get([Core.STORAGE_KEYS.MODE, Core.STORAGE_KEYS.LEGACY_ENABLED])
+  .then((stored) => {
+    const resolved = Core.resolveModeFromStorage(stored);
+    if (resolved.mode === Core.MODES.PURE) {
+      scheduleAutoRefresh();
+    }
+  })
+  .catch((error) => {
+    console.error('[TabulaBili-Plus] Failed to read extension mode.', error);
+  });
