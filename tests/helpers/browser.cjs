@@ -28,6 +28,7 @@ function harness(initial = {}, options = {}) {
         emit('storage', changes, 'local');
       },
       async remove(key) {
+        if (options.failRemove) throw new Error('Remove unavailable');
         const oldValue = store[key]; delete store[key];
         emit('storage', { [key]: {oldValue} }, 'local');
       }

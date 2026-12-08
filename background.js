@@ -20,7 +20,11 @@ async function loadStateFromStorage() {
 
   const resolved = Core.resolveModeFromStorage(stored);
   if (resolved.shouldPersist) {
-    await ext.storage.local.set({ [Core.STORAGE_KEYS.MODE]: resolved.mode });
+    try {
+      await ext.storage.local.set({ [Core.STORAGE_KEYS.MODE]: resolved.mode });
+    } catch (error) {
+      console.warn('[TabulaBili-Plus] Mode migration could not be saved; applying loaded policy.', error);
+    }
   }
 
   const virtualFingerprint =
@@ -118,18 +122,25 @@ async function handleResetFingerprint() {
       };
     }
 
-    tabRequestCounters.clear();
     return { ok: true, method: 'virtual' };
   } catch (error) {
     console.warn('[TabulaBili-Plus] Virtual fingerprint fetch failed; falling back.', error);
-    await ext.storage.local.remove(Core.STORAGE_KEYS.VIRTUAL_FINGERPRINT);
+    try {
+      await ext.storage.local.remove(Core.STORAGE_KEYS.VIRTUAL_FINGERPRINT);
+    } catch (removeError) {
+      try {
+        await ext.storage.local.set({ [Core.STORAGE_KEYS.VIRTUAL_FINGERPRINT]: '' });
+      } catch {
+        console.warn('[TabulaBili-Plus] Old virtual fingerprint could not be cleared.', removeError);
+        return { ok: false, fallbackCookieClear: false, error: 'Fingerprint storage unavailable' };
+      }
+    }
     if (stateCache) {
       stateCache = {
         ...stateCache,
         virtualFingerprint: ''
       };
     }
-    tabRequestCounters.clear();
     return {
       ok: false,
       fallbackCookieClear: true,
@@ -163,7 +174,6 @@ ext.storage.onChanged.addListener((changes, areaName) => {
     if (stateCache) {
       stateCache = { ...stateCache, virtualFingerprint: nextFingerprint };
     }
-    tabRequestCounters.clear();
   }
 });
 

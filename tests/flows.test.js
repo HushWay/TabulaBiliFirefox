@@ -165,3 +165,36 @@ test('SPI fallback clears only homepage device cookies; off-home popup offers re
   await h.browser.runtime.sendMessage({type:'TABULABILI_CLEAR_DOCUMENT_FINGERPRINT'});
   assert.equal(w.document.cookie,'SESSDATA=KEEP');assert.ok(h.timers.some(x=>x.ms===50));
 });
+
+test('legacy pure policy still strips cookies if migration persistence fails',async()=>{
+  const h=harness({isTabulaBiliEnabled:true},{failSet:()=>true});h.background();await settle();
+  const decision=await request(h);
+  assert.ok(decision.requestHeaders);
+  assert.equal(decision.requestHeaders.some(x=>x.name.toLowerCase()==='cookie'),false);
+});
+
+test('fingerprint refresh preserves other tabs mixed alternation on success and failure',async()=>{
+  for(const success of [true,false]){
+    const h=harness({bili_mode:'mixed'},{fetch:async()=>({ok:success,status:503,json:async()=>({code:0,data:{b_3:'NEW'}})})});
+    h.background();await settle();await request(h,{tabId:2});
+    await h.browser.runtime.sendMessage({type:'TABULABILI_RESET_FINGERPRINT'});
+    assert.equal((await request(h,{tabId:2})).requestHeaders,undefined);
+  }
+});
+
+test('failed fingerprint deletion uses persistent empty value before allowing homepage fallback',async()=>{
+  const h=harness({bili_mode:'explore',bili_virtual_fingerprint:'buvid3=OLD'},{failRemove:true});
+  h.background();await settle();
+  const result=await h.browser.runtime.sendMessage({type:'TABULABILI_RESET_FINGERPRINT'});
+  assert.equal(result.fallbackCookieClear,true);
+  assert.equal(h.store.bili_virtual_fingerprint,'');
+  assert.equal((await request(h)).requestHeaders.find(x=>x.name==='Cookie').value,'buvid3=REAL3; buvid4=REAL4');
+});
+
+test('total fingerprint storage failure reports failure without pretending fallback succeeded',async()=>{
+  const h=harness({bili_mode:'explore',bili_virtual_fingerprint:'buvid3=OLD'},{failRemove:true,failSet:()=>true});
+  h.background();await settle();
+  const result=await h.browser.runtime.sendMessage({type:'TABULABILI_RESET_FINGERPRINT'});
+  assert.equal(result.ok,false);assert.equal(result.fallbackCookieClear,false);
+  assert.equal(h.store.bili_virtual_fingerprint,'buvid3=OLD');
+});
